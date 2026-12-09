@@ -44,7 +44,6 @@ typedef void ( *PFV)(void);
 typedef __int64 off64_t;
 typedef __int64 fpos64_t;
 typedef __int64 __off64_t;
-typedef long    __off_t;
 
 #define ftello64 _ftelli64
 #define fseeko64 _fseeki64

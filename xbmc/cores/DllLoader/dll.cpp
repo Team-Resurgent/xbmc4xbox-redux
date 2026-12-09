@@ -27,6 +27,9 @@
 #include "filesystem/SpecialProtocol.h"
 
 #define DEFAULT_DLLPATH "special://xbmc/system/"
+// Missing in RXDK
+#define MAXWORD 0xffff
+// end
 #define HIGH_WORD(a) ((WORD)(((DWORD)(a) >> 16) & MAXWORD))
 #define LOW_WORD(a) ((WORD)(((DWORD)(a)) & MAXWORD))
 
@@ -134,7 +137,7 @@ extern "C" HMODULE __stdcall dllLoadLibraryExA(LPCSTR lpLibFileName, HANDLE hFil
 
 extern "C" BOOL __stdcall dllFreeLibrary(HINSTANCE hLibModule)
 {
-  LibraryLoader* dllhandle = DllLoaderContainer::GetModule(hLibModule);
+  LibraryLoader* dllhandle = DllLoaderContainer::GetModule(reinterpret_cast<HMODULE>(hLibModule));
   
   if( !dllhandle )
   {
@@ -157,7 +160,7 @@ extern "C" FARPROC __stdcall dllGetProcAddress(HMODULE hModule, LPCSTR function)
   uintptr_t loc = (uintptr_t)_ReturnAddress();
   
   void* address = NULL;
-  LibraryLoader* dll = DllLoaderContainer::GetModule(hModule);
+  LibraryLoader* dll = DllLoaderContainer::GetModule(reinterpret_cast<HMODULE>(hModule));
 
   if( !dll )
   {
@@ -241,7 +244,7 @@ extern "C" HMODULE WINAPI dllGetModuleHandleA(LPCSTR lpModuleName)
 
   //CLog::Log(LOGDEBUG, "GetModuleHandleA(%s) .. looking up", lpModuleName);
 
-  LibraryLoader *p = DllLoaderContainer::GetModule(strModuleName);
+  LibraryLoader *p = DllLoaderContainer::GetModule(reinterpret_cast<HMODULE>(strModuleName));
   delete []strModuleName;
 
   if (p)
@@ -264,7 +267,7 @@ extern "C" DWORD WINAPI dllGetModuleFileNameA(HMODULE hModule, LPSTR lpFilename,
     return 8;
   }
   
-  LibraryLoader* dll = DllLoaderContainer::GetModule(hModule);
+  LibraryLoader* dll = DllLoaderContainer::GetModule(reinterpret_cast<HMODULE>(hModule));
   if( !dll )
   {
     CLog::Log(LOGERROR, "%s - Invalid hModule specified", __FUNCTION__);

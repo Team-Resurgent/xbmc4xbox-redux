@@ -55,7 +55,7 @@ WIN32 is still required for the locale module.
 
 /* Windows CE does not have these */
 #ifndef MS_WINCE
-#define HAVE_IO_H
+// #define HAVE_IO_H
 #define HAVE_SYS_UTIME_H
 #define HAVE_TEMPNAM
 #define HAVE_TMPFILE
@@ -738,7 +738,7 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
 /* #undef HAVE_THREAD_H */
 
 /* Define if you have the <unistd.h> header file.  */
-/* #define HAVE_UNISTD_H 1 */
+#define HAVE_UNISTD_H 1
 
 /* Define if you have the <utime.h> header file.  */
 /* #define HAVE_UTIME_H 1 */

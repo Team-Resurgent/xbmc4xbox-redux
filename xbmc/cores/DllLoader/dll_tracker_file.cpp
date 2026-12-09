@@ -25,7 +25,7 @@
 #include "utils/log.h"
 
 #include "exports/emu_msvcrt.h"
-#include <io.h>
+#include <sys/stat.h>
 
 extern "C" void tracker_file_track(uintptr_t caller, unsigned handle, TrackedFileType type, const char* sFile)
 {

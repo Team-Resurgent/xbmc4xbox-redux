@@ -32,16 +32,6 @@ extern "C" FILE *fopen_utf8(const char *_Filename, const char *_Mode);
 #define fopen_utf8 fopen
 #endif
 
-#ifdef _XBOX
-#include "platform/xbox/Undocumented.h"
-#include "XbDm.h"
-#else
-typedef struct _UNICODE_STRING {
-  USHORT  Length;
-  USHORT  MaximumLength;
-  PWSTR  Buffer;
-} UNICODE_STRING, *PUNICODE_STRING;
-#endif
 #include "commons/Exception.h"
 
 #ifdef min

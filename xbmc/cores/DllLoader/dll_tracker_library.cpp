@@ -87,7 +87,7 @@ extern "C" void tracker_library_free_all(DllTrackInfo* pInfo)
 
       if (!pDll->IsSystemDll())
       {
-        dllFreeLibrary((HMODULE)pDll->GetHModule());
+        dllFreeLibrary((HINSTANCE)pDll->GetHModule());
       }
     }
   }
@@ -125,7 +125,7 @@ extern "C" BOOL __stdcall track_FreeLibrary(HINSTANCE hLibModule)
 {
   uintptr_t loc = (uintptr_t)_ReturnAddress();
 
-  tracker_library_free(loc, hLibModule);
+  tracker_library_free(loc, reinterpret_cast<HMODULE>(hLibModule));
 
   return dllFreeLibrary(hLibModule);
 }

@@ -25,7 +25,6 @@
 
 #include "platform/xbox/storage/IoSupport.h"
 
-#include <process.h>
 #include <vector>
 
 #include "../dll_tracker.h"
@@ -118,7 +117,7 @@ typedef struct tagTHREADNAME_INFO
 } THREADNAME_INFO;
 #endif
 
-unsigned int __stdcall dllThreadWrapper(LPVOID lpThreadParameter)
+DWORD WINAPI dllThreadWrapper(LPVOID lpThreadParameter)
 {
   SThreadWrapper *param = (SThreadWrapper*)lpThreadParameter;
   DWORD result;
@@ -129,20 +128,20 @@ unsigned int __stdcall dllThreadWrapper(LPVOID lpThreadParameter)
   info.szName = "DLL";
   info.dwThreadID = ::GetCurrentThreadId();
   info.dwFlags = 0;
-  __try
+  try
   {
     RaiseException(MS_VC_EXCEPTION, 0, sizeof(info) / sizeof(DWORD), (DWORD *)&info);
   }
-  __except (EXCEPTION_CONTINUE_EXECUTION)
+  catch (...)
   {
   }
 #endif
 
-  __try
+  try
   {
     result = param->lpStartAddress(param->lpParameter);
   }
-  __except (EXCEPTION_EXECUTE_HANDLER)
+  catch (...)
   {
     CLog::Log(LOGERROR, "DLL:%s - Unhandled exception in thread created by dll", param->lpDLL );
     result = 0;
@@ -169,7 +168,7 @@ extern "C" HANDLE WINAPI dllCreateThread(
   param->lpParameter = lpParameter;
   param->lpDLL = tracker_getdllname(loc);
 
-  return (HANDLE)_beginthreadex(lpThreadAttributes, dwStackSize, dllThreadWrapper, param, dwCreationFlags, (unsigned int *)lpThreadId);
+  return CreateThread(lpThreadAttributes, dwStackSize, dllThreadWrapper, param, dwCreationFlags, lpThreadId);
 }
 
 
@@ -584,8 +583,13 @@ extern "C" HMODULE WINAPI dllGetCPInfo(UINT CodePage, LPCPINFO lpCPInfo)
 
 extern "C" LCID WINAPI dllGetThreadLocale(void)
 {
+#if RXDK
   // primary language identifier, sublanguage identifier, sorting identifier
   return MAKELCID(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), SORT_DEFAULT);
+#else
+  not_implement("kernel32.dll fake function dllGetThreadLocale called\n"); //warning
+  return 0;
+#endif
 }
 
 extern "C" BOOL WINAPI dllSetPriorityClass(HANDLE hProcess, DWORD dwPriorityClass)
@@ -674,6 +678,7 @@ extern "C" UINT WINAPI dllSetErrorMode(UINT i)
 extern "C" BOOL WINAPI dllIsProcessorFeaturePresent(DWORD ProcessorFeature)
 {
   BOOL result = 0;
+#if RXDK
   switch (ProcessorFeature)
   {
   case PF_3DNOW_INSTRUCTIONS_AVAILABLE:
@@ -704,6 +709,7 @@ extern "C" BOOL WINAPI dllIsProcessorFeaturePresent(DWORD ProcessorFeature)
     result = false;
     break;
   }
+#endif
 
 #ifdef API_DEBUG
   CLog::Log(LOGDEBUG, "IsProcessorFeaturePresent(0x%x) => 0x%x\n", ProcessorFeature, result);
@@ -825,6 +831,7 @@ extern "C" BOOL WINAPI dllGetProcessAffinityMask(HANDLE hProcess, LPDWORD lpProc
 
 extern "C" int WINAPI dllGetLocaleInfoA(LCID Locale, LCTYPE LCType, LPTSTR lpLCData, int cchData)
 {
+#if RXDK
   if (Locale == LOCALE_SYSTEM_DEFAULT || Locale == LOCALE_USER_DEFAULT)
   {
     if (LCType == LOCALE_SISO639LANGNAME)
@@ -852,6 +859,7 @@ extern "C" int WINAPI dllGetLocaleInfoA(LCID Locale, LCTYPE LCType, LPTSTR lpLCD
       }
     }
   }
+#endif
 
   not_implement("kernel32.dll incomplete function GetLocaleInfoA called\n");  //warning
   SetLastError(ERROR_INVALID_FUNCTION);

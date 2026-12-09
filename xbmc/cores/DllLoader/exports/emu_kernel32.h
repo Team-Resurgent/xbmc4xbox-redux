@@ -25,6 +25,14 @@
 #define MAX_DEFAULTCHAR           2
 
 #ifdef _XBOX
+// Missing in RXDK
+typedef DWORD LCID;
+typedef DWORD LCTYPE;
+typedef LCID* PLCID;
+
+#define EXCEPTION_EXECUTE_HANDLER 1
+// end
+
 typedef struct _STARTUPINFOA
 {
   DWORD cb;

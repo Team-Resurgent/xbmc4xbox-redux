@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-XeniumSPISendByte(unsigned char data, unsigned char which);
+void XeniumSPISendByte(unsigned char data, unsigned char which);
 
 #ifdef _cplusplus
 }
