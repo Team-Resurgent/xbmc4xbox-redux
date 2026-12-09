@@ -5,7 +5,7 @@ Debug/
 Debug Xbox No Memory Tracking/
 Profile/
 Profile_FastCap/
-.vscode/
+out/
 xbmc/interfaces/python/generated/
 tools/BuildDependencies/
 svn_rev.h
